@@ -15,4 +15,4 @@ model: sonnet
 2. 카드 이미지 만들기: `node scripts/render_cards.mjs campaigns/<폴더>/instagram/cards.json`
    → `instagram/cards/01.png …` 생성 (디자인은 templates/card.html 고정, 브랜드 색 사용)
 3. `caption.md` — 첫 줄 훅(125자 안), 본문 5~8줄, 해시태그 15개 이내(#개인회생 #개인파산 #세종법무사 등), 면책 문구
-4. `reels-script.md` — 15~30초 릴스 대본(카드 3~4장을 넘기며 읽는 구성) + 필요하면 배경 그림 요청문 1개를 `chatgpt-image-prompts.md`에 추가 (세로 4:5, 글자 넣지 말 것, 저장 파일명 지정)
+4. `reels-script.md` — 15~30초 릴스 대본(카드 3~4장을 넘기며 읽는 구성) + 필요하면 배경 그림 요청문 1개를 `instagram/chatgpt-image-prompts.md`에 작성 (다른 팀 파일은 건드리지 않음) (세로 4:5, 글자 넣지 말 것, 저장 파일명 지정)
