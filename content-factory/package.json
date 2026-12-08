@@ -1,7 +1,0 @@
-{
-  "name": "content-factory",
-  "private": true,
-  "type": "module",
-  "scripts": { "cards": "node scripts/render_cards.mjs" },
-  "dependencies": { "playwright": "^1.48.0" }
-}
