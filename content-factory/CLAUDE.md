@@ -58,6 +58,7 @@
   4) 사람 승인 → 배포
 ```
 
+- **블로그만 빠르게 채울 때**: `/blog <번호들>` 또는 `/blog 다음 3` → `blog/NNN_제목/`에 brief·blog·review만 만든다. 목록·카테고리·순서는 `knowledge/blog-100.md`, 진행 현황은 `blog/INDEX.md`.
 - 모든 팀은 **brief.md만 보고** 작업한다. brief에 없는 법률 주장을 새로 만들지 않는다. 필요하면 brief에 "추가 확인 필요"로 적고 멈춘다.
 - 산출물 폴더 구조는 `templates/` 참고.
 
