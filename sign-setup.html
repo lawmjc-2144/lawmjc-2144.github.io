@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>원격 전자서명 자동 회수 설치 안내 · 법무사 맹주초 사무소</title>
+<style>
+:root{color-scheme:light;--g:#0d4f4a}
+body{margin:0;font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1d2b2a;background:#f6f5f0}
+main{width:min(820px,100%);margin:0 auto;padding:16px 14px 48px;box-sizing:border-box}
+.card{background:#fff;border-radius:14px;box-shadow:0 4px 22px rgba(0,0,0,.07);padding:18px 18px;margin:0 0 14px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 8px}
+ol{padding-left:22px;margin:6px 0}li{margin:6px 0}
+b.k{background:#eef5f4;border:1px solid #c9dbd8;border-radius:6px;padding:0 6px}
+pre{white-space:pre;overflow:auto;max-height:340px;background:#10201e;color:#e7f2ef;border-radius:10px;padding:12px;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:var(--g);color:#fff;font-weight:700;cursor:pointer}
+.hint{color:#55625f;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<section class="card"><h1>원격 전자서명 자동 회수 설치 안내</h1>
+<p>고객이 서명 링크에서 서명하면, 그 서명이 사무소 구글 드라이브 <b>「고객 전송」 → 「서명함」</b> 폴더에 자동으로 저장되고 사무소 메일로 알림이 오게 하는 설정입니다. <b>사무소 구글 계정(드라이브 「고객 전송」 폴더 주인 계정)</b>으로 한 번만 하면 됩니다. 약 10분 걸립니다.</p>
+<p class="hint">이 코드는 「서명요청_번호.txt」(잠긴 계약서)를 서명 화면에 전달하고, 고객이 보낸 서명을 「서명함」에 저장하는 일만 합니다. 계약서는 고객의 성명·생년월일로 잠겨 있어 이 코드도 내용을 볼 수 없습니다.</p></section>
+
+<section class="card"><h2>1. 새 프로젝트 만들기</h2><ol>
+<li>컴퓨터 크롬에서 사무소 구글 계정으로 로그인한 상태로 <b>script.google.com</b> 에 들어갑니다.</li>
+<li>왼쪽 위 <b class="k">새 프로젝트</b>를 누릅니다.</li>
+<li>위쪽 「제목 없는 프로젝트」를 눌러 이름을 <b>사무소 전자서명 접수</b>로 바꿉니다.</li></ol></section>
+
+<section class="card"><h2>2. 코드 붙여 넣기</h2><ol>
+<li>편집 화면에 있는 기본 코드(<code>function myFunction() {…}</code>)를 모두 지웁니다.</li>
+<li>아래 <b class="k">코드 복사</b>를 눌러 복사한 뒤 그 자리에 붙여 넣습니다.</li>
+<li>💾(저장) 아이콘을 누릅니다.</li></ol>
+<p><button type="button" id="cp">📋 코드 복사</button> <span id="cpm" class="hint"></span></p>
+<pre id="code">/* 법무사 맹주초 사무소 · 원격 전자서명 접수용 (Google Apps Script)
+ * 하는 일
+ *  1) 서명 페이지가 요청하면, 구글 드라이브의 「서명요청_번호.txt」(암호화된 계약서)를 돌려줍니다.
+ *     계약서는 고객이 성명·생년월일을 맞게 넣어야만 풀립니다. 이 스크립트도 내용을 볼 수 없습니다.
+ *  2) 고객이 서명을 보내면 「고객 전송」 폴더 안 「서명함」 폴더에 「서명_번호_시각.txt」로 저장하고,
+ *     사무소 메일로 도착 알림을 보냅니다.
+ * 바꿀 곳 없음. (알림 받을 메일을 바꾸려면 프로젝트 설정 → 스크립트 속성에 MAIL_TO 추가)
+ */
+var IN_FOLDER = &#x27;1hXLr7EPEGijpllb2z4xNQpShyroz2xnb&#x27;; // 구글 드라이브 「고객 전송」 폴더
+var BOX_NAME = &#x27;서명함&#x27;;
+
+function doGet(e) {
+  var p = (e &amp;&amp; e.parameter) || {};
+  if (p.a === &#x27;ping&#x27;) return out_({ ok: true, v: 1 });
+  if (p.a === &#x27;get&#x27;) return out_(getReq_(p.f, p.r));
+  return out_({ ok: false, err: &#x27;bad&#x27; });
+}
+
+function doPost(e) {
+  var d;
+  try { d = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: &#x27;json&#x27; }); }
+  if (d &amp;&amp; d.a === &#x27;sign&#x27;) return out_(saveSign_(d));
+  return out_({ ok: false, err: &#x27;bad&#x27; });
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function okId_(f, r) {
+  return /^[\w-]{20,100}$/.test(String(f || &#x27;&#x27;)) &amp;&amp; /^[a-z0-9]{8,16}$/.test(String(r || &#x27;&#x27;));
+}
+
+function reqFile_(f, r) {
+  var file;
+  try { file = DriveApp.getFileById(f); } catch (x) { return null; }
+  if (file.isTrashed() || file.getName() !== &#x27;서명요청_&#x27; + r + &#x27;.txt&#x27;) return null;
+  // 사무소 「고객 전송」 폴더에 있는 요청만 인정 (다른 곳의 파일로 가짜 계약서를 띄우지 못하게)
+  var ps = file.getParents();
+  while (ps.hasNext()) { if (ps.next().getId() === IN_FOLDER) return file; }
+  return null;
+}
+
+function getReq_(f, r) {
+  if (!okId_(f, r)) return { ok: false, err: &#x27;bad&#x27; };
+  var file = reqFile_(f, r);
+  if (!file) return { ok: false, err: &#x27;gone&#x27; };
+  return { ok: true, data: file.getBlob().getDataAsString(&#x27;UTF-8&#x27;) };
+}
+
+function hex_(bytes) {
+  return bytes.map(function (b) { return (&#x27;0&#x27; + (b &amp; 255).toString(16)).slice(-2); }).join(&#x27;&#x27;);
+}
+
+function saveSign_(d) {
+  var f = d.f, r = d.r;
+  if (!okId_(f, r)) return { ok: false, err: &#x27;bad&#x27; };
+  if (!/^[0-9a-f]{32}$/.test(String(d.tok || &#x27;&#x27;))) return { ok: false, err: &#x27;bad&#x27; };
+  var png = /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/;
+  if (!png.test(String(d.name || &#x27;&#x27;)) || !png.test(String(d.sign || &#x27;&#x27;))) return { ok: false, err: &#x27;bad&#x27; };
+  if (String(d.name).length &gt; 300000 || String(d.sign).length &gt; 300000) return { ok: false, err: &#x27;big&#x27; };
+
+  // 요청 파일이 있고, 서명 페이지가 계약서를 실제로 풀었는지(확인값 일치) 검사
+  var file = reqFile_(f, r);
+  if (!file) return { ok: false, err: &#x27;gone&#x27; };
+  var wrap;
+  try { wrap = JSON.parse(file.getBlob().getDataAsString(&#x27;UTF-8&#x27;)); } catch (x) { return { ok: false, err: &#x27;gone&#x27; }; }
+  var th = hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(d.tok), Utilities.Charset.UTF_8));
+  if (!wrap || wrap.th !== th) return { ok: false, err: &#x27;auth&#x27; };
+
+  // 같은 요청으로 너무 자주 보내는 것을 막음 (1시간에 5번)
+  var cache = CacheService.getScriptCache(), ck = &#x27;n_&#x27; + r, n = Number(cache.get(ck) || 0);
+  if (n &gt;= 5) return { ok: false, err: &#x27;many&#x27; };
+  cache.put(ck, String(n + 1), 3600);
+
+  var ckObj = {};
+  if (d.ck &amp;&amp; typeof d.ck === &#x27;object&#x27;) Object.keys(d.ck).slice(0, 20).forEach(function (k) { ckObj[String(k).slice(0, 10)] = !!d.ck[k]; });
+  var rec = {
+    v: 1, r: r, f: f, tok: d.tok,
+    nm: String(d.nm || &#x27;&#x27;).slice(0, 40),
+    name: d.name, sign: d.sign, ck: ckObj,
+    at: String(d.at || &#x27;&#x27;).slice(0, 40),
+    ua: String(d.ua || &#x27;&#x27;).slice(0, 160),
+    rcv: new Date().toISOString()
+  };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var parent = DriveApp.getFolderById(IN_FOLDER), it = parent.getFoldersByName(BOX_NAME);
+    var box = it.hasNext() ? it.next() : parent.createFolder(BOX_NAME);
+    var stamp = Utilities.formatDate(new Date(), &#x27;Asia/Seoul&#x27;, &#x27;yyyyMMdd-HHmmss&#x27;);
+    box.createFile(&#x27;서명_&#x27; + r + &#x27;_&#x27; + stamp + &#x27;.txt&#x27;, JSON.stringify(rec), &#x27;text/plain&#x27;);
+  } finally { lock.releaseLock(); }
+
+  try {
+    var to = PropertiesService.getScriptProperties().getProperty(&#x27;MAIL_TO&#x27;) || Session.getEffectiveUser().getEmail();
+    MailApp.sendEmail({
+      to: to,
+      subject: &#x27;[전자서명 도착] 위임계약서 서명 (요청번호 &#x27; + r + &#x27;)&#x27;,
+      body: (rec.nm ? rec.nm + &#x27; 님이 &#x27; : &#x27;고객이 &#x27;) + &#x27;위임계약서에 원격으로 서명했습니다.\n\n&#x27; +
+        &#x27;요청번호: &#x27; + r + &#x27;\n받은 시각: &#x27; + Utilities.formatDate(new Date(), &#x27;Asia/Seoul&#x27;, &#x27;yyyy-MM-dd HH:mm&#x27;) + &#x27;\n\n&#x27; +
+        &#x27;앱 → 위임계약서 → 계약서 미리보기·전자서명 → 「📥 서명 가져오기」를 누르면 계약서에 들어갑니다.\n&#x27; +
+        &#x27;서명 파일은 구글 드라이브 「고객 전송」 → 「서명함」 폴더에 있습니다.&#x27;
+    });
+  } catch (x) { /* 메일이 안 가도 서명 저장은 완료 */ }
+
+  return { ok: true };
+}
+
+/* 설치 직후 한 번 실행해서 권한(드라이브·메일)을 허용하는 용도 */
+function firstRun() {
+  DriveApp.getFolderById(IN_FOLDER).getName();
+  Logger.log(&#x27;준비 완료: &#x27; + Session.getEffectiveUser().getEmail());
+}
+</pre></section>
+
+<section class="card"><h2>3. 권한 허용(처음 한 번)</h2><ol>
+<li>위쪽 실행 버튼 옆 함수 목록에서 <b class="k">firstRun</b>을 고르고 <b class="k">▶ 실행</b>을 누릅니다.</li>
+<li>「승인 필요」 창 → <b class="k">권한 검토</b> → 사무소 계정을 고릅니다.</li>
+<li>「Google에서 확인하지 않은 앱」 화면이 나오면 <b class="k">고급</b> → <b class="k">사무소 전자서명 접수(으)로 이동</b> → <b class="k">허용</b>을 누릅니다. (직접 만든 코드라 이 화면이 나오는 것이 정상입니다)</li>
+<li>아래 실행 로그에 「준비 완료」가 보이면 됩니다.</li></ol></section>
+
+<section class="card"><h2>4. 웹 앱으로 배포</h2><ol>
+<li>오른쪽 위 <b class="k">배포</b> → <b class="k">새 배포</b>를 누릅니다.</li>
+<li>「유형 선택」 톱니바퀴 → <b class="k">웹 앱</b>을 고릅니다.</li>
+<li>설명: <b>전자서명</b> · 다음 사용자 인증정보로 실행: <b>나</b> · 액세스 권한이 있는 사용자: <b>모든 사용자</b></li>
+<li><b class="k">배포</b>를 누르고, 나오는 <b>웹 앱 URL</b>(https://script.google.com/macros/s/…/exec)을 <b class="k">복사</b>합니다.</li></ol>
+<p class="hint">「모든 사용자」로 해야 구글 계정이 없는 고객도 서명을 보낼 수 있습니다. 서명을 받으려면 고객이 성명·생년월일로 계약서를 연 뒤에만 나오는 확인값이 있어야 해서, 주소만 아는 사람은 서명을 넣을 수 없습니다.</p></section>
+
+<section class="card"><h2>5. 잘 되는지 확인하고 앱에 넣기</h2><ol>
+<li>복사한 주소 끝에 <b>?a=ping</b>을 붙여 크롬 주소창에 넣습니다. <code>{"ok":true,"v":1}</code>이 보이면 성공입니다.</li>
+<li>앱 → 위임계약서 → <b class="k">계약서 미리보기·전자서명</b> → <b class="k">📨 서명 요청</b> → <b class="k">설정</b>(전체 권한 비밀번호로 들어온 경우에만 보임)에 주소를 붙여 넣고 <b class="k">저장</b>합니다.</li>
+<li>저장하면 모든 직원 기기에 같이 적용됩니다.</li></ol></section>
+
+<section class="card"><h2>참고</h2><ol>
+<li>서명이 오면 이 구글 계정 메일로 「[전자서명 도착]」 알림이 옵니다. 다른 메일로 받으려면 프로젝트 설정(⚙) → 스크립트 속성에 <b>MAIL_TO</b> = 받을 메일 주소를 추가하세요.</li>
+<li>나중에 코드를 바꾸면 <b class="k">배포</b> → <b class="k">배포 관리</b> → 연필 → 버전 <b>새 버전</b> → 배포. 이렇게 하면 주소가 그대로 유지됩니다.</li>
+<li>서명 파일은 「고객 전송」 → 「서명함」에 「서명_요청번호_시각.txt」로 쌓입니다. 앱에서 「📥 서명 가져오기」를 누르면 계약서에 들어갑니다.</li></ol></section>
+</main>
+<script>
+document.getElementById('cp').onclick=function(){var t=document.getElementById('code').textContent,m=document.getElementById('cpm');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){m.textContent='복사했습니다. 편집 화면에 붙여 넣으세요.'},function(){var r=document.createRange();r.selectNodeContents(document.getElementById('code'));var s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent='코드를 선택해 두었습니다. Ctrl+C로 복사하세요.'})};
+</script>
+</body>
+</html>
