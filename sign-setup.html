@@ -47,7 +47,7 @@ var BOX_NAME = &#x27;서명함&#x27;;
 
 function doGet(e) {
   var p = (e &amp;&amp; e.parameter) || {};
-  if (p.a === &#x27;ping&#x27;) return out_({ ok: true, v: 1 });
+  if (p.a === &#x27;ping&#x27;) return out_({ ok: true, v: 2 });
   if (p.a === &#x27;get&#x27;) return out_(getReq_(p.f, p.r));
   return out_({ ok: false, err: &#x27;bad&#x27; });
 }
@@ -64,11 +64,17 @@ function out_(o) {
 }
 
 function okId_(f, r) {
-  return /^[\w-]{20,100}$/.test(String(f || &#x27;&#x27;)) &amp;&amp; /^[a-z0-9]{8,16}$/.test(String(r || &#x27;&#x27;));
+  // f(파일 번호)는 짧은 링크에서는 비어 있음 — 그때는 「고객 전송」 폴더에서 요청번호 이름으로 찾음
+  return (!f || /^[\w-]{20,100}$/.test(String(f))) &amp;&amp; /^[a-z0-9]{8,16}$/.test(String(r || &#x27;&#x27;));
 }
 
 function reqFile_(f, r) {
   var file;
+  if (!f) {
+    var it = DriveApp.getFolderById(IN_FOLDER).getFilesByName(&#x27;서명요청_&#x27; + r + &#x27;.txt&#x27;);
+    while (it.hasNext()) { var x = it.next(); if (!x.isTrashed()) return x; }
+    return null;
+  }
   try { file = DriveApp.getFileById(f); } catch (x) { return null; }
   if (file.isTrashed() || file.getName() !== &#x27;서명요청_&#x27; + r + &#x27;.txt&#x27;) return null;
   // 사무소 「고객 전송」 폴더에 있는 요청만 인정 (다른 곳의 파일로 가짜 계약서를 띄우지 못하게)
@@ -165,9 +171,9 @@ function firstRun() {
 <p class="hint">「모든 사용자」로 해야 구글 계정이 없는 고객도 서명을 보낼 수 있습니다. 서명을 받으려면 고객이 성명·생년월일로 계약서를 연 뒤에만 나오는 확인값이 있어야 해서, 주소만 아는 사람은 서명을 넣을 수 없습니다.</p></section>
 
 <section class="card"><h2>5. 잘 되는지 확인하고 앱에 넣기</h2><ol>
-<li>복사한 주소 끝에 <b>?a=ping</b>을 붙여 크롬 주소창에 넣습니다. <code>{"ok":true,"v":1}</code>이 보이면 성공입니다.</li>
+<li>복사한 주소 끝에 <b>?a=ping</b>을 붙여 크롬 주소창에 넣습니다. <code>{"ok":true,"v":2}</code>이 보이면 성공입니다.</li>
 <li>앱 → 위임계약서 → <b class="k">계약서 미리보기·전자서명</b> → <b class="k">📨 서명 요청</b> → <b class="k">설정</b>(전체 권한 비밀번호로 들어온 경우에만 보임)에 주소를 붙여 넣고 <b class="k">저장</b>합니다.</li>
-<li>저장하면 모든 직원 기기에 같이 적용됩니다.</li></ol></section>
+<li>저장하면 모든 직원 기기에 같이 적용됩니다. 그리고 같은 주소를 사무소 안내 사이트의 짧은 링크 설정(<code>sign-cfg.json</code>)에도 넣어야 짧은 서명 링크가 열립니다.</li></ol></section>
 
 <section class="card"><h2>참고</h2><ol>
 <li>서명이 오면 이 구글 계정 메일로 「[전자서명 도착]」 알림이 옵니다. 다른 메일로 받으려면 프로젝트 설정(⚙) → 스크립트 속성에 <b>MAIL_TO</b> = 받을 메일 주소를 추가하세요.</li>

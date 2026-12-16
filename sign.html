@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src 'self' about: data:; child-src 'self' about: data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self' about: data:; child-src 'self' about: data:; form-action 'none'; base-uri 'none'">
 <meta property="og:title" content="위임계약서 전자서명 · 법무사 맹주초 사무소">
 <meta property="og:description" content="링크를 열어 성함과 생년월일을 입력하면 계약서를 확인하고 서명할 수 있습니다.">
 <meta property="og:image" content="https://lawmjc-2144.github.io/og.png">
@@ -112,11 +112,16 @@
   var hex=function(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')};
   function bad(msg){$('id-err').textContent=msg;$('id-go').disabled=true}
 
+  /* 짧은 링크: /s/#요청번호 → 여기로 #r=요청번호. 접수 주소는 사이트의 sign-cfg.json 에서 읽음 */
+  var R=String(H.get('r')||'');if(!R&&/^[a-z0-9]{8,16}$/.test(location.hash.slice(1)))R=location.hash.slice(1);
   var m=K.match(/^([\w-]{20,100})\.([a-z0-9]{8,16})\.([\w-]{20,120})$/);
   if(m){ST.f=m[1];ST.r=m[2];ST.sid=m[3];ST.m=1}
+  else if(/^[a-z0-9]{8,16}$/.test(R)){ST.r=R;ST.m=1}
   else if(P){try{ST.wrap=JSON.parse(new TextDecoder().decode(b64u(P)));ST.m=2}catch(e){}}
   if(!ST.m)bad('링크가 올바르지 않습니다. 받으신 문자·카카오톡의 링크를 처음부터 끝까지 그대로 눌러 주세요.');
-  var EXEC=ST.m===1?'https://script.google.com/macros/s/'+ST.sid+'/exec':'';
+  var EXEC=ST.sid?'https://script.google.com/macros/s/'+ST.sid+'/exec':'';
+  async function exec(){if(EXEC)return EXEC;var r=await fetch('/sign-cfg.json',{cache:'no-store'});var j=await r.json();
+    if(!j||!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,120}\/exec$/.test(j.u||''))throw {code:'cfg'};EXEC=j.u;return EXEC}
 
   /* 틀린 입력이 계속되면 잠시 막음 */
   var LK='sgfail:'+(ST.r||P.slice(0,24));
@@ -124,7 +129,7 @@
   function failAdd(){var o=fails();o.n=(o.n||0)+1;if(o.n>=5){o.t=Date.now()+10*60*1000;o.n=0}try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 
   async function getWrap(){if(ST.wrap)return ST.wrap;
-    var res=await fetch(EXEC+'?a=get&f='+encodeURIComponent(ST.f)+'&r='+encodeURIComponent(ST.r),{method:'GET',redirect:'follow',cache:'no-store'});
+    var res=await fetch((await exec())+'?a=get&f='+encodeURIComponent(ST.f)+'&r='+encodeURIComponent(ST.r),{method:'GET',redirect:'follow',cache:'no-store'});
     var j=await res.json();if(!j.ok)throw {code:j.err||'net'};ST.wrap=JSON.parse(j.data);return ST.wrap}
   async function unlock(name,bd,w){var pw=new TextEncoder().encode(String(name||'').normalize('NFC').replace(/\([^)]*\)/g,'').replace(/[^가-힣a-zA-Z]/g,'').toLowerCase()+'|'+bd);
     var base=await crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveKey']);
@@ -146,7 +151,7 @@
       if(!p||p.v!==1||(ST.r&&p.rid!==ST.r)){er.textContent='링크 정보가 맞지 않습니다. 사무소로 문의해 주세요.';return}
       if(p.exp&&Date.now()>p.exp){er.textContent='서명 기한이 지난 링크입니다. 사무소(044-863-0105)에 새 링크를 요청해 주세요.';return}
       ST.pay=p;try{localStorage.removeItem(LK)}catch(e){}showDoc()}
-    catch(e){var c=e&&e.code;er.textContent=c==='gone'?'이 서명 요청은 취소되었거나 이미 정리되었습니다. 사무소(044-863-0105)로 문의해 주세요.':'계약서를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+    catch(e){var c=e&&e.code;er.textContent=c==='gone'?'이 서명 요청은 취소되었거나 이미 정리되었습니다. 사무소(044-863-0105)로 문의해 주세요.':c==='cfg'?'서명 접수 준비가 아직 끝나지 않았습니다. 사무소(044-863-0105)로 문의해 주세요.':'계약서를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
     finally{btn.disabled=false;btn.textContent='계약서 열기'}});
 
   function cleanHtml(h){var d=new DOMParser().parseFromString(String(h||''),'text/html');
@@ -184,7 +189,7 @@
     var ck={};$('cks').querySelectorAll('input').forEach(function(c){ck[c.dataset.k]=c.checked});
     var now=new Date(),body={a:'sign',f:ST.f,r:p.rid,tok:p.tok,nm:p.nm,name:ca.toDataURL('image/png'),sign:cb.toDataURL('image/png'),ck:ck,at:now.toISOString(),ua:navigator.userAgent.slice(0,150)};
     var btn=this;btn.disabled=true;btn.textContent='보내는 중…';
-    if(ST.m===1){try{var res=await fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});var j=await res.json();
+    if(ST.m===1){try{var res=await fetch(await exec(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});var j=await res.json();
         if(j&&j.ok){$('s-doc').hidden=true;$('s-sign').hidden=true;$('s-done').hidden=false;window.scrollTo(0,0);return}
         if(j&&j.err==='many'){er.textContent='이미 여러 번 보내셨습니다. 사무소(044-863-0105)로 확인해 주세요.';btn.disabled=false;btn.textContent='서명 보내기';return}
         throw new Error(j&&j.err)}
