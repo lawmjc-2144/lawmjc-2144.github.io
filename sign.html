@@ -151,7 +151,7 @@
       if(!p||p.v!==1||(ST.r&&p.rid!==ST.r)){er.textContent='링크 정보가 맞지 않습니다. 사무소로 문의해 주세요.';return}
       if(p.exp&&Date.now()>p.exp){er.textContent='서명 기한이 지난 링크입니다. 사무소(044-863-0105)에 새 링크를 요청해 주세요.';return}
       ST.pay=p;try{localStorage.removeItem(LK)}catch(e){}showDoc()}
-    catch(e){var c=e&&e.code;er.textContent=c==='gone'?'이 서명 요청은 취소되었거나 이미 정리되었습니다. 사무소(044-863-0105)로 문의해 주세요.':c==='cfg'?'서명 접수 준비가 아직 끝나지 않았습니다. 사무소(044-863-0105)로 문의해 주세요.':'계약서를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+    catch(e){var c=e&&e.code;er.textContent=c==='done'?'이미 서명이 접수된 링크입니다. 감사합니다. 다시 서명해야 하면 사무소(044-863-0105)로 연락해 주세요.':c==='expired'?'서명 기한(14일)이 지난 링크입니다. 사무소(044-863-0105)에 새 링크를 요청해 주세요.':c==='gone'?'이 서명 요청은 취소되었거나 이미 정리되었습니다. 사무소(044-863-0105)로 문의해 주세요.':c==='cfg'?'서명 접수 준비가 아직 끝나지 않았습니다. 사무소(044-863-0105)로 문의해 주세요.':'계약서를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
     finally{btn.disabled=false;btn.textContent='계약서 열기'}});
 
   function cleanHtml(h){var d=new DOMParser().parseFromString(String(h||''),'text/html');
@@ -191,6 +191,7 @@
     var btn=this;btn.disabled=true;btn.textContent='보내는 중…';
     if(ST.m===1){try{var res=await fetch(await exec(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});var j=await res.json();
         if(j&&j.ok){$('s-doc').hidden=true;$('s-sign').hidden=true;$('s-done').hidden=false;window.scrollTo(0,0);return}
+        if(j&&(j.err==='done'||j.err==='expired')){er.textContent=j.err==='done'?'이미 서명이 접수되었습니다. 다시 서명해야 하면 사무소(044-863-0105)로 연락해 주세요.':'서명 기한(14일)이 지난 링크입니다. 사무소(044-863-0105)에 새 링크를 요청해 주세요.';btn.disabled=false;btn.textContent='서명 보내기';return}
         if(j&&j.err==='many'){er.textContent='이미 여러 번 보내셨습니다. 사무소(044-863-0105)로 확인해 주세요.';btn.disabled=false;btn.textContent='서명 보내기';return}
         throw new Error(j&&j.err)}
       catch(e){/* 자동 전송이 안 되면 그림으로 보내는 방법으로 전환 */
