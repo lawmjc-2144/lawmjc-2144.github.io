@@ -40,6 +40,10 @@
   .done .big{font-size:44px;margin:4px 0}
   #png{max-width:100%;border:1px solid #cfd8d6;border-radius:8px;display:block;margin:10px auto}
   .kk{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:12px;background:#fee500;color:#191919;font-weight:700;font-size:17px;text-align:center;text-decoration:none}
+  .frm{position:relative;border:1px solid #cfd8d6;border-radius:8px;overflow:hidden;margin:8px 0;background:#fff}
+  .frm img{width:100%;height:auto;display:block}
+  .frm .o{position:absolute;color:#b42318;font-weight:700;white-space:nowrap;line-height:1;transform:translateY(-100%)}
+  .adm-note{background:#f3f7f6;border-radius:10px;padding:10px 12px;font-size:15px}
   footer{text-align:center;color:#6b7774;font-size:13.5px;margin-top:8px}
   [hidden]{display:none!important}
 </style>
@@ -73,8 +77,17 @@
   <section class="card" id="s-sign" hidden>
     <h2>③ 확인 항목 체크</h2>
     <div id="cks"></div>
-    <h2 style="margin-top:18px">④ 서명</h2>
-    <p class="hint">손가락으로 칸 안에 쓰세요. 잘못 쓰면 「지우기」를 누르고 다시 쓰면 됩니다.</p>
+    <div id="adm" hidden>
+      <h2 style="margin-top:22px">④ 행정정보 공동이용 사전동의서 <span class="hint">(개인회생, 선택)</span></h2>
+      <div class="adm-note"><p style="margin:0 0 6px">개인회생을 신청하면 법원이 아래에 체크(✓)한 서류를 행정기관 전산으로 직접 확인할 수 있습니다. 동의하시면 그 서류는 따로 떼어 오지 않으셔도 됩니다.</p>
+      <p style="margin:0">동의하지 않아도 불이익은 없습니다. 다만 그때는 해당 서류를 직접 떼어 내셔야 합니다. 동의하지 않으시면 아래 체크를 비워 두세요.</p></div>
+      <div class="frm" id="adm-frm"><img src="adm157-1.jpg" alt="행정정보 공동이용 사전동의서(개인회생) 법원 양식"></div>
+      <p style="margin:6px 0 2px;font-weight:700">동의하는 서류(✓)</p><ul id="adm-list" style="margin:0 0 6px;padding-left:22px"></ul>
+      <p class="hint">위 그림은 법원 양식(1쪽)이며, 두 손가락으로 벌리면 크게 볼 수 있습니다. 빨간 글씨는 사무소가 채운 내용입니다. 사건번호와 별지(차량번호·소재지 등)는 신청할 때 사무소가 확인해 적습니다.</p>
+      <label class="ck"><input type="checkbox" id="adm-ck"><span>위 사전동의서 내용을 확인했고, 체크한 서류를 법원이 행정정보 공동이용으로 확인하는 것에 동의합니다. 아래 서명을 사전동의서 서명으로도 쓰는 것에 동의합니다.</span></label>
+    </div>
+    <h2 style="margin-top:18px" id="sg-h">④ 서명</h2>
+    <p class="hint" id="sg-hint">손가락으로 칸 안에 쓰세요. 잘못 쓰면 「지우기」를 누르고 다시 쓰면 됩니다.</p>
     <div class="padw"><div class="padl"><span>성명 (정자로 또박또박)</span><button type="button" class="sec" data-clr="a">지우기</button></div><canvas class="pad" id="pa"></canvas></div>
     <div class="padw"><div class="padl"><span>서명</span><button type="button" class="sec" data-clr="b">지우기</button></div><canvas class="pad" id="pb"></canvas></div>
     <p class="err" id="sg-err" role="alert"></p>
@@ -164,7 +177,16 @@
     if(p.html){$('doc').srcdoc=cleanHtml(p.html)}else{$('doc').hidden=true;$('doc-hint').hidden=true;$('m2note').hidden=false}
     var box=$('cks');box.textContent='';(p.items||[]).forEach(function(k){if(!ITEMS[k])return;var l=document.createElement('label');l.className='ck';var c=document.createElement('input');c.type='checkbox';c.dataset.k=k;var s=document.createElement('span');s.textContent=ITEMS[k];l.appendChild(c);l.appendChild(s);box.appendChild(l)});
     if(p.exp)$('exp').textContent='이 링크는 '+new Date(p.exp).toLocaleDateString('ko-KR')+'까지 쓸 수 있습니다.';
-    PADS.a=pad('pa');PADS.b=pad('pb');window.scrollTo(0,0)}
+    PADS.a=pad('pa');PADS.b=pad('pb');if(p.adm&&p.adm.ck){$('adm').hidden=false;$('sg-h').textContent='⑤ 서명';$('sg-hint').textContent='손가락으로 칸 안에 쓰세요. 위임계약서에 들어가고, ④에서 동의하셨으면 아래 「서명」 칸의 서명이 사전동의서에도 들어갑니다. 잘못 쓰면 「지우기」를 누르고 다시 쓰세요.';admOv()}window.scrollTo(0,0)}
+  /* 사전동의서 양식 위에 사무소가 채운 내용 표시 (좌표: 양식 595×842pt) */
+  var ADMNM=['주민등록표 등본','주민등록표 초본','지방세 납세(체납)증명서','사업자등록증명','국민연금수급증명','공무원연금지급사실확인서','별정우체국연금내역','자동차등록원부(갑/을)','건축물대장(일반)','건축물대장(집합)','토지(임야)대장','지적전산자료'];
+  var ADMBOX=[[139.8,210.4],[139.8,226.4],[139.8,241.4],[139.8,267.4],[139.8,299.3],[139.8,330.3],[139.8,365.3],[381.5,256.4],[381.5,274.4],[381.5,292.3],[381.5,310.3],[381.5,328.3]];
+  function admOv(){var a=ST.pay.adm,f=$('adm-frm'),im=f.querySelector('img');f.querySelectorAll('.o').forEach(function(n){n.remove()});
+    var put=function(t,x,y,pt,right){if(!t)return;var s=document.createElement('span');s.className='o';s.textContent=t;s.dataset.pt=pt;s.style.top=(y/841.9*100)+'%';if(right){s.style.right=(100-x/595.3*100)+'%'}else s.style.left=(x/595.3*100)+'%';f.appendChild(s)};
+    put(a.court||'',237.8,105.2,10.5,1);(a.ck||[]).forEach(function(v,i){if(v&&ADMBOX[i])put('✓',ADMBOX[i][0]+0.6,ADMBOX[i][1]+8.6,11)});
+    var ul=$('adm-list');ul.textContent='';(a.ck||[]).forEach(function(v,i){if(v&&ADMNM[i]){var li=document.createElement('li');li.textContent=ADMNM[i];ul.appendChild(li)}});
+    var d=new Date();put(String(d.getFullYear()),383,601,10.5,1);put(String(d.getMonth()+1),432,601,10.5,1);put(String(d.getDate()),481,601,10.5,1);put(ST.pay.nm||'',276,634.6,11);
+    var fs=function(){var k=im.clientWidth/595.3;f.querySelectorAll('.o').forEach(function(n){n.style.fontSize=(n.dataset.pt*k)+'px'})};if(im.complete)fs();im.addEventListener('load',fs);window.addEventListener('resize',fs)}
 
   /* 서명 패드: 손가락·펜·마우스로 쓴 획만 투명 배경 PNG로 저장 */
   var PADS={};
@@ -186,7 +208,9 @@
     if(miss.length){er.textContent='확인 항목을 모두 체크해 주세요. (남은 항목 '+miss.length+'개)';miss[0].focus();return}
     var A=PADS.a,B=PADS.b;if(!A.ink){er.textContent='성명을 써 주세요.';return}if(!B.ink){er.textContent='서명을 해 주세요.';return}
     var ca=trim(A),cb=trim(B);if(!ca||!cb){er.textContent='글씨가 너무 작습니다. 다시 써 주세요.';return}
-    var ck={};$('cks').querySelectorAll('input').forEach(function(c){ck[c.dataset.k]=c.checked});
+    /* 사전동의서에 동의했으면 「서명」 칸의 서명을 사전동의서에도 씀 (동의 체크 문구에 적어 둠) */
+    var ad=!!(p.adm&&$('adm-ck').checked);
+    var ck={};$('cks').querySelectorAll('input').forEach(function(c){ck[c.dataset.k]=c.checked});if(ad)ck.ad1=true;
     var now=new Date(),body={a:'sign',f:ST.f,r:p.rid,tok:p.tok,nm:p.nm,name:ca.toDataURL('image/png'),sign:cb.toDataURL('image/png'),ck:ck,at:now.toISOString(),ua:navigator.userAgent.slice(0,150)};
     var btn=this;btn.disabled=true;btn.textContent='보내는 중…';
     if(ST.m===1){try{var res=await fetch(await exec(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});var j=await res.json();
@@ -198,15 +222,15 @@
         showPng(ca,cb,now,ck,'자동 전송이 되지 않았습니다. 아래 서명 그림을 사무소 카카오톡 채널로 보내 주시면 같은 효과가 있습니다.');return}}
     showPng(ca,cb,now,ck,'아래 서명 그림을 사무소 카카오톡 채널로 보내 주세요. 사무소가 받아서 계약서에 넣습니다.')});
 
-  /* 카카오톡으로 보낼 서명 그림: 왼쪽 성명, 오른쪽 서명 (사무소 앱이 이 배치대로 읽어 들임) */
+  /* 카카오톡으로 보낼 서명 그림: 왼쪽 성명, 오른쪽 서명 (사무소 앱이 이 배치대로 읽어 들임). 아래 가운데 표시 = 사전동의서 동의 */
   function composite(ca,cb,now,ck){var W=960,Hh=400,c=document.createElement('canvas');c.width=W;c.height=Hh;var x=c.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,W,Hh);x.fillStyle='#0d4f4a';x.fillRect(0,0,24,24);x.fillRect(W-24,0,24,24);x.fillRect(0,Hh-24,24,24);
+    x.fillStyle='#fff';x.fillRect(0,0,W,Hh);x.fillStyle='#0d4f4a';x.fillRect(0,0,24,24);x.fillRect(W-24,0,24,24);x.fillRect(0,Hh-24,24,24);if(ck.ad1)x.fillRect(468,Hh-24,24,24);
     x.fillStyle='#8a9592';x.font='bold 22px sans-serif';x.textBaseline='middle';x.fillText('위임계약서 서명 · 요청번호 '+(ST.pay.rid||''),40,32);
     x.strokeStyle='#d9e0de';x.lineWidth=2;x.strokeRect(20,58,440,272);x.strokeRect(500,58,440,272);
     function put(src,bx){var k=Math.min(400/src.width,232/src.height,2.2),w=src.width*k,h=src.height*k;x.drawImage(src,bx+20+(400-w)/2,78+(232-h)/2,w,h)}
     put(ca,20);put(cb,500);
     var n=Object.keys(ck).filter(function(k){return ck[k]}).length;
-    x.fillStyle='#8a9592';x.font='20px sans-serif';x.fillText((ST.pay.nm||'')+' · '+now.toLocaleString('ko-KR')+' · 확인 항목 '+n+'개 체크',40,366);
+    x.fillStyle='#8a9592';x.font='20px sans-serif';x.fillText((ST.pay.nm||'')+' · '+now.toLocaleString('ko-KR')+' · 확인 항목 '+n+'개 체크'+(ck.ad1?' · 사전동의서 동의':''),40,366);
     return c}
   function showPng(ca,cb,now,ck,why){var c=composite(ca,cb,now,ck);$('png-why').textContent=why;$('png').src=c.toDataURL('image/png');
     $('s-doc').hidden=true;$('s-sign').hidden=true;$('s-png').hidden=false;window.scrollTo(0,0);
