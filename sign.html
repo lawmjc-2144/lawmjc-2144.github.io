@@ -44,6 +44,8 @@
   .frm img{width:100%;height:auto;display:block}
   .frm .o{position:absolute;color:#b42318;font-weight:700;white-space:nowrap;line-height:1;transform:translateY(-100%)}
   .adm-note{background:#f3f7f6;border-radius:10px;padding:10px 12px;font-size:15px}
+  #spx{border:1px solid #cfd8d6;border-radius:10px;padding:0 14px 8px;margin:16px 0}#spx .spi{padding-left:.6em}
+  .spq{display:flex;gap:10px;margin:6px 0 12px}.spq label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:12px 6px;border:1.5px solid #b9c6c3;border-radius:10px;font-size:17px;cursor:pointer}.spq input{width:22px;height:22px;accent-color:var(--g)}.spq label:has(input:checked){border-color:var(--g);background:#eaf4f2}.spq.need{outline:3px solid #b42318;outline-offset:3px;border-radius:10px}
   footer{text-align:center;color:#6b7774;font-size:13.5px;margin-top:8px}
   [hidden]{display:none!important}
 </style>
@@ -77,6 +79,18 @@
   <section class="card" id="s-sign" hidden>
     <h2>③ 확인 항목 체크</h2>
     <div id="cks"></div>
+    <div id="spx" hidden>
+  <div class="spb"><h2 style="margin-top:22px">특약. 공동인증서 사용 및 서류 발급</h2>
+  <p><b>1. 위임하는 일</b><br>위임인은 개인회생·파산 사건에 필요한 서류를 발급받기 위해 법무사 맹주초 사무소가 아래와 같이 위임인의 공동인증서를 사용하는 것에 동의합니다.</p>
+  <p class="spi">가. 위임인의 공동인증서를 사무소 PC에 복사하고, 서류 발급을 위해 해당 사이트에 로그인하는 것 </p><div class="spq" data-sp="sp1"><label><input type="radio" name="sp1" value="y"> 동의</label><label><input type="radio" name="sp1" value="n"> 동의 안 함</label></div>
+  <p class="spi">나. 사이트에 인증서가 등록되어 있지 않은 경우 위임인 명의로 인증서를 등록하는 것 </p><div class="spq" data-sp="sp2"><label><input type="radio" name="sp2" value="y"> 동의</label><label><input type="radio" name="sp2" value="n"> 동의 안 함</label></div></div>
+  <div class="spb"><p><b>2. 발급할 서류</b><br>개인회생·파산 사건에 필요한 서류를 사무소가 필요할 때 선택하여 발급합니다. 서류의 종류와 대상 기간은 사건 처리에 필요한 범위에서 사무소가 정하며, 보정 등으로 사건 진행 중에 추가로 발급하는 서류도 포함합니다.<br>(예: 소득·사업·세금 관련 증명, 건강보험·국민연금 관련 확인서, 주민등록·가족관계·출입국 관련 증명, 재산·금융·신용 관련 조회서 등)</p></div>
+  <div class="spb"><p><b>3. 개인정보 수집·이용</b> </p><div class="spq" data-sp="sp3"><label><input type="radio" name="sp3" value="y"> 동의</label><label><input type="radio" name="sp3" value="n"> 동의 안 함</label></div>
+  <p class="spi">- 목적: 위 서류의 발급과 개인회생·파산 사건 처리<br>- 항목: 성명, 생년월일, 연락처, 공동인증서, 발급한 서류에 적힌 정보<br>- 보관 기간: 인증서는 추가 발급에 대비해 사건 종료 시까지 보관합니다. 그 전이라도 위임인이 요청하면 바로 삭제합니다.</p></div>
+  <div class="spb"><p><b>4. 주민등록번호 안내</b><br>개인회생·파산 신청서 작성과, 신청에 필요한 서류를 발급하기 위한 인증서 등록에 사용합니다. 인증서 등록 때 입력한 번호는 발급 프로그램에 저장하지 않습니다.<br>(근거: 채무자 회생 및 파산에 관한 법률 제589조 제1항 제1호, 제302조 제1항 제2호)</p></div>
+  <div class="spb"><p><b>5. 안내</b></p><p class="spi">- 이 특약에 동의하지 않아도 사건 위임계약은 그대로 체결됩니다. 이 경우 해당 서류는 위임인이 직접 발급해 제출하셔야 합니다.<br>- 언제든지 동의를 취소하고 인증서 삭제를 요청할 수 있습니다. 취소 전에 발급한 서류에는 영향이 없습니다.<br>- 개인회생·파산 사건에 필요한 서류를 발급하는 목적 외에는 인증서를 사용하지 않습니다.</p></div>
+      <p class="hint">「동의 안 함」을 골라도 서명과 계약은 그대로 됩니다.</p>
+    </div>
     <div id="adm" hidden>
       <h2 style="margin-top:22px">④ 행정정보 공동이용 사전동의서 <span class="hint">(개인회생, 선택)</span></h2>
       <div class="adm-note"><p style="margin:0 0 6px">개인회생을 신청하면 법원이 아래에 체크(✓)한 서류를 행정기관 전산으로 직접 확인할 수 있습니다. 동의하시면 그 서류는 따로 떼어 오지 않으셔도 됩니다.</p>
@@ -152,6 +166,7 @@
     if(w.z){var ds=new DecompressionStream('deflate-raw');var s=new Blob([b64(t)]).stream().pipeThrough(ds);t=await new Response(s).text()}
     return JSON.parse(t)}
 
+  document.addEventListener('change',function(e){var q=e.target.closest&&e.target.closest('.spq');if(q){q.classList.remove('need');var w=q.querySelector('.spw');if(w)w.remove();$('sg-err').textContent=''}});
   $('bd').addEventListener('input',function(e){e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,6)});
   ['nm','bd'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('id-go').click()}})});
   $('id-go').addEventListener('click',async function(){var nm=$('nm').value.trim(),bd=$('bd').value.trim(),er=$('id-err');er.textContent='';
@@ -176,6 +191,7 @@
   function showDoc(){var p=ST.pay;$('s-id').hidden=true;$('s-doc').hidden=false;$('s-sign').hidden=false;
     if(p.html){$('doc').srcdoc=cleanHtml(p.html)}else{$('doc').hidden=true;$('doc-hint').hidden=true;$('m2note').hidden=false}
     var box=$('cks');box.textContent='';(p.items||[]).forEach(function(k){if(!ITEMS[k])return;var l=document.createElement('label');l.className='ck';var c=document.createElement('input');c.type='checkbox';c.dataset.k=k;var s=document.createElement('span');s.textContent=ITEMS[k];l.appendChild(c);l.appendChild(s);box.appendChild(l)});
+    if(p.sp)$('spx').hidden=false;
     if(p.exp)$('exp').textContent='이 링크는 '+new Date(p.exp).toLocaleDateString('ko-KR')+'까지 쓸 수 있습니다.';
     PADS.a=pad('pa');PADS.b=pad('pb');if(p.adm&&p.adm.ck){$('adm').hidden=false;$('sg-h').textContent='⑤ 서명';$('sg-hint').textContent='손가락으로 칸 안에 쓰세요. 위임계약서에 들어가고, ④에서 동의하셨으면 아래 「서명」 칸의 서명이 사전동의서에도 들어갑니다. 잘못 쓰면 「지우기」를 누르고 다시 쓰세요.';admOv()}window.scrollTo(0,0)}
   /* 사전동의서 양식 위에 사무소가 채운 내용 표시 (좌표: 양식 595×842pt) */
@@ -206,11 +222,14 @@
   $('sg-go').addEventListener('click',async function(){var er=$('sg-err');er.textContent='';var p=ST.pay;if(!p)return;
     var miss=Array.prototype.filter.call($('cks').querySelectorAll('input'),function(c){return !c.checked});
     if(miss.length){er.textContent='확인 항목을 모두 체크해 주세요. (남은 항목 '+miss.length+'개)';miss[0].focus();return}
+    /* 특약 동의란 3곳: 고르지 않은 곳이 있으면 그 칸으로 데려가 알려 줌. 「동의 안 함」이어도 서명됨 */
+    var spv={};if(p.sp){var qs=Array.prototype.slice.call(document.querySelectorAll('.spq')),un=null;qs.forEach(function(q){var c=q.querySelector('input:checked');q.classList.toggle('need',!c);if(c)spv[q.dataset.sp+c.value]=true;else if(!un)un=q});
+      if(un){var nmq={sp1:'1-가 (인증서 복사 · 로그인)',sp2:'1-나 (사이트에 인증서 등록)',sp3:'3 (개인정보 수집·이용)'}[un.dataset.sp];un.scrollIntoView({behavior:'smooth',block:'center'});var w=un.querySelector('.spw');if(!w){w=document.createElement('span');w.className='spw';w.style.cssText='color:#b42318;font-weight:700;flex-basis:100%';un.style.flexWrap='wrap';un.appendChild(w)}w.textContent='특약 '+nmq+' — 「동의」 또는 「동의 안 함」을 골라 주세요.';er.textContent='특약에서 아직 고르지 않은 곳이 있습니다: '+nmq;return}}
     var A=PADS.a,B=PADS.b;if(!A.ink){er.textContent='성명을 써 주세요.';return}if(!B.ink){er.textContent='서명을 해 주세요.';return}
     var ca=trim(A),cb=trim(B);if(!ca||!cb){er.textContent='글씨가 너무 작습니다. 다시 써 주세요.';return}
     /* 사전동의서에 동의했으면 「서명」 칸의 서명을 사전동의서에도 씀 (동의 체크 문구에 적어 둠) */
     var ad=!!(p.adm&&$('adm-ck').checked);
-    var ck={};$('cks').querySelectorAll('input').forEach(function(c){ck[c.dataset.k]=c.checked});if(ad)ck.ad1=true;
+    var ck={};$('cks').querySelectorAll('input').forEach(function(c){ck[c.dataset.k]=c.checked});if(ad)ck.ad1=true;Object.keys(spv).forEach(function(k){ck[k]=true});
     var now=new Date(),body={a:'sign',f:ST.f,r:p.rid,tok:p.tok,nm:p.nm,name:ca.toDataURL('image/png'),sign:cb.toDataURL('image/png'),ck:ck,at:now.toISOString(),ua:navigator.userAgent.slice(0,150)};
     var btn=this;btn.disabled=true;btn.textContent='보내는 중…';
     if(ST.m===1){try{var res=await fetch(await exec(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});var j=await res.json();
@@ -225,11 +244,13 @@
   /* 카카오톡으로 보낼 서명 그림: 왼쪽 성명, 오른쪽 서명 (사무소 앱이 이 배치대로 읽어 들임). 아래 가운데 표시 = 사전동의서 동의 */
   function composite(ca,cb,now,ck){var W=960,Hh=400,c=document.createElement('canvas');c.width=W;c.height=Hh;var x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,W,Hh);x.fillStyle='#0d4f4a';x.fillRect(0,0,24,24);x.fillRect(W-24,0,24,24);x.fillRect(0,Hh-24,24,24);if(ck.ad1)x.fillRect(468,Hh-24,24,24);
+    /* 특약에서 고른 값: 위쪽 가운데 작은 네모(1-가 동의·안 함, 1-나 …, 3 …) */
+    ['sp1','sp2','sp3'].forEach(function(k,i){if(ck[k+'y'])x.fillRect(600+i*100,0,16,14);if(ck[k+'n'])x.fillRect(640+i*100,0,16,14)});
     x.fillStyle='#8a9592';x.font='bold 22px sans-serif';x.textBaseline='middle';x.fillText('위임계약서 서명 · 요청번호 '+(ST.pay.rid||''),40,32);
     x.strokeStyle='#d9e0de';x.lineWidth=2;x.strokeRect(20,58,440,272);x.strokeRect(500,58,440,272);
     function put(src,bx){var k=Math.min(400/src.width,232/src.height,2.2),w=src.width*k,h=src.height*k;x.drawImage(src,bx+20+(400-w)/2,78+(232-h)/2,w,h)}
     put(ca,20);put(cb,500);
-    var n=Object.keys(ck).filter(function(k){return ck[k]}).length;
+    var n=Object.keys(ck).filter(function(k){return ck[k]&&!/^sp\d[yn]$/.test(k)}).length;
     x.fillStyle='#8a9592';x.font='20px sans-serif';x.fillText((ST.pay.nm||'')+' · '+now.toLocaleString('ko-KR')+' · 확인 항목 '+n+'개 체크'+(ck.ad1?' · 사전동의서 동의':''),40,366);
     return c}
   function showPng(ca,cb,now,ck,why){var c=composite(ca,cb,now,ck);$('png-why').textContent=why;$('png').src=c.toDataURL('image/png');
